@@ -2,43 +2,76 @@
 #define REGISTERS_H
 
 /*
+
+  some notes on CMSIS that i would like to implement, since
+  some of my implementations are based on my own conventions
+
+  __I for read only variables (volatile const in ANSI C)
+  __O for write only variables
+  __IO for read/write variables (volatile in ANSI C)
+
+*/
+
+#include <stdint.h>
+
+/*
   registers.h
 
   this is the main header file for this driver library, extensively 
   commenting each address as part of documenting my learning process
+
+   ---------------------------
+  | register     | offset     |
+  |---------------------------|
+  | GPIOx_MODER  | 0x00       |
+  | GPIOx_OTYPER | 0x04       |
+  | GPIOx_OSPEEDR| 0x08       |
+  | GPIOx_PUPDR  | 0x0C       |
+  | GPIOx_IDR    | 0x10       |
+  | GPIOx_ODR    | 0x14       |
+  | GPIOx_BSRR   | 0x18       |
+  | GPIOx_LCKR   | 0x1C       |
+  | GPIOx_AFRL   | 0x20       |
+  | GPIOx_AFRH   | 0x24       |
+  |___________________________|
+
+  GPIO offsets struct
 */
 
-/* PERIPHERAL BASE ADDRESS */
-#define PERIPH_BASE         (0x40000000UL)
+typedef struct {
+  volatile uint32_t MODER;
+  volatile uint32_t OTYPER;
+  volatile uint32_t OSPEEDR;
+  volatile uint32_t PUPDR;
+  volatile uint32_t IDR;
+  volatile uint32_t ODR;
+  volatile uint32_t BSRR;
+  volatile uint32_t LCKR;
+  volatile uint32_t AFRL;
+  volatile uint32_t AFRH;
 
-/* advanced high-performance bus offset & AHB1 base */
-#define AHB1PERIPH_OFFSET   (0x00020000UL)
-#define AHB1PERIPH_BASE     (PERIPH_BASE + AHB1PERIPH_OFFSET)
+} GPIO;
 
-/* GPIO offset & GPIO base */
-#define GPIOA_OFFSET        (0x00000000UL)
-#define GPIOA_BASE          (AHB1PERIPH_BASE + GPIOA_OFFSET)
+/* normally, CMSIS defines this as GPIO_TypeDef */
+/* but that looks ugly, i prefer plain "GPIO" */
 
-/* reset and clock control offset & RCC base */
-#define RCC_OFFSET          (0x00003800UL)
-#define RCC_BASE            (AHB1PERIPH_BASE + RCC_OFFSET)
+typedef struct {
+  volatile uint32_t DUMMY[12];
+  volatile uint32_t AHB1ENR;
 
-/* AHB1 enable offset & RCC enable address */
-#define AHB1EN_R_OFFSET     (0x00000030UL)
-#define RCC_AHB1EN_R        (*(volatile unsigned int *) (RCC_BASE + AHB1EN_R_OFFSET))
+} RCC;
 
-/* GPIO port mode offset & port mode register */
-#define MODE_R_OFFSET       (0x00000000UL)
-#define GPIOA_MODE_R        (*(volatile unsigned int *) (GPIOA_BASE + MODE_R_OFFSET))
+/* BASE ADDRESSES */
+#define RCC_BASE    (0x400238800UL)
+#define GPIOA_BASE  (0x400200000UL)
 
-/* GPIO output data offset & register */
-#define OD_R_OFFSET         (0x14UL)
-#define GPIOA_OD_R          (*(volatile unsigned int *) (GPIOA_BASE + OD_R_OFFSET))
+/* PERIPHERAL POINTER DEFINITIONS */
+#define RCC         ((RCC *) RCC_BASE)
+#define GPIOA       ((GPIO *) GPIOA_BASE)
 
-/* GPIOA enable bit mask */
-/* pin 5 bit mask */
-#define GPIOAEN             (1U << 0)
-#define PIN5                (1U << 5)
-#define LED_PIN             PIN5 /* alias for pin 5 */
+/* BITMASKS */
+#define GPIOAEN     (1U << 0)
+#define PIN5        (1U << 5)
+#define LED_PIN     PIN5
 
 #endif /* REGISTERS_H */

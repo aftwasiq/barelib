@@ -1,20 +1,19 @@
 #include "registers.h"
 
-void _init(void) {}
-
-void SystemInit(void) {}
-
 int main(void) {
   /* enable clock access for GPIOA */
-  RCC_AHB1EN_R |= GPIOAEN;
+  RCC->AHB1ENR |= GPIOAEN;
 
   /* configure PA5 to general-purpose output mode */
-  GPIOA_MODE_R |= (1U << 10); /* set bit 10 to 1 (bitwise OR) */
-  GPIOA_MODE_R &= ~(1U << 11); /* clear bit 11 to 0 (bitwise AND & NOT)*/
+  GPIOA->MODER |= (1U << 10);
+  GPIOA->MODER &= ~(1U << 11);
 
   for ( ;; ) {
-    /* set PA5 to high (toggle LED) */
-    GPIOA_OD_R |= LED_PIN;
+    /* toggle PA5 (toggle LED) */
+    GPIOA->ODR ^= LED_PIN;
+
+    /* delay */
+    for (uint32_t i = 0; i < 100000; i++) {} 
   }
 
   return 0;

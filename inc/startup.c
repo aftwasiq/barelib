@@ -23,6 +23,7 @@ uint32_t vector_tbl[] __attribute__((section(".isr_vector_tbl"))) = {
 void Default_Handler(void) {
   for( ;; ) {
     /* infinite loop */
+    /* fallback handler */
   }
 }
 
